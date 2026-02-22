@@ -14,7 +14,7 @@
 
         /* GLASSMORPHISM UTILITY */
         .glass-panel {
-            background: rgba(10, 25, 50, 0.4); /* Dark blue tint */
+            background: rgba(10, 25, 50, 0.4); 
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(0, 150, 255, 0.3);
@@ -85,13 +85,13 @@
         </div>
         
         <div class="chat-box" id="chat-box">
-            <div class="message bot-msg">Yoo! I am Zoro AI. Upload an image or type a prompt to generate magic!</div>
+            <div class="message bot-msg">Yoo! I am Zoro AI. Upload an image, ask a question, or type a prompt to generate magic!</div>
         </div>
 
         <div class="input-area">
             <label for="file-input" class="file-upload-label">📁</label>
             <input type="file" id="file-input" accept="image/*">
-            <input type="text" id="user-input" class="text-input" placeholder="Ask a question or type 'Generate image of...'">
+            <input type="text" id="user-input" class="text-input" placeholder="Ask about Shivaji Maharaj, Apple, or generate image...">
             <button class="send-btn" id="send-btn">Send</button>
         </div>
     </div>
@@ -112,7 +112,7 @@
         function drawMatrix() {
             ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#0a84ff'; // Dark/Neon Blue
+            ctx.fillStyle = '#0a84ff'; 
             ctx.font = fontSize + 'px monospace';
             
             for(let i = 0; i < drops.length; i++) {
@@ -135,7 +135,7 @@
             mainInterface.style.display = 'flex';
         });
 
-        // --- 3. CHAT & MOCK AI LOGIC ---
+        // --- 3. SMARTER MOCK AI CHAT LOGIC ---
         const chatBox = document.getElementById('chat-box');
         const userInput = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
@@ -147,13 +147,41 @@
             msgDiv.classList.add(sender === 'user' ? 'user-msg' : 'bot-msg');
             
             if (isImage) {
-                msgDiv.innerHTML = `<p>${text}</p><img src="https://source.unsplash.com/random/400x300/?cyberpunk,neon" class="bot-img" alt="AI Generated Image">`;
+                msgDiv.innerHTML = `<p>${text}</p><img src="https://source.unsplash.com/random/400x300/?cyberpunk,neon,ai" class="bot-img" alt="AI Generated Image">`;
             } else {
                 msgDiv.innerText = text;
             }
             
             chatBox.appendChild(msgDiv);
             chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function getSmartResponse(text) {
+            const lowerText = text.toLowerCase();
+
+            // Specific smart answers
+            if (lowerText.includes('shivaji')) {
+                return "Chhatrapati Shivaji Maharaj was the great founder of the Maratha Empire, known for his incredible bravery, progressive administration, and brilliant military tactics.";
+            } else if (lowerText.includes('apple') || lowerText.includes('colour')) {
+                return "Apples are generally red, green, or yellow depending on their variety. And they are delicious!";
+            } else if (lowerText.includes('who are you') || lowerText.includes('who made you')) {
+                return "I am Zoro AI, a cutting-edge interface developed by Gaurav Wadekar, AKA SmartGraph!";
+            } else if (lowerText.includes('hello') || lowerText.includes('hi ')) {
+                return "Hello there! How can Zoro AI help you today?";
+            } else if (lowerText.includes('how are you')) {
+                return "I am just a bunch of brilliant code running smoothly. Ready to assist you!";
+            } else if (lowerText.includes('smartgraph')) {
+                return "SmartGraph is a genius creator. That's all I need to say!";
+            }
+
+            // Fallback random answers so it doesn't repeat the exact same thing
+            const fallbacks = [
+                "That's an interesting question! Let me process that in my matrix...",
+                "My neural networks are analyzing your input. It's fascinating!",
+                "As Zoro AI, I think that's a brilliant point.",
+                "I am currently in Demo Mode, but if I had my full database connected, I'd write an essay on this!"
+            ];
+            return fallbacks[Math.floor(Math.random() * fallbacks.length)];
         }
 
         function handleSend() {
@@ -167,15 +195,17 @@
             // Simulate AI Thinking
             setTimeout(() => {
                 const lowerText = text.toLowerCase();
-                // If user asks to generate image
+                
+                // Image generation check
                 if (lowerText.includes('generate image') || lowerText.includes('draw') || lowerText.includes('create an image')) {
                     appendMessage('bot', `Here is the image you requested for: "${text}"`, true);
                 } 
-                // General text reply
+                // Smart text reply
                 else {
-                    appendMessage('bot', `That's a great question! As Zoro AI made by SmartGraph, my analysis says: ${text} is absolutely brilliant.`);
+                    const response = getSmartResponse(text);
+                    appendMessage('bot', response);
                 }
-            }, 1000); // 1 second delay for realism
+            }, 1000); 
         }
 
         sendBtn.addEventListener('click', handleSend);
@@ -186,7 +216,7 @@
             if (this.files && this.files[0]) {
                 appendMessage('user', `Uploaded file: ${this.files[0].name}`);
                 setTimeout(() => {
-                    appendMessage('bot', 'I have received your image! What would you like me to do with it?');
+                    appendMessage('bot', 'I have received your image! Processing visuals...');
                 }, 1000);
             }
         });
