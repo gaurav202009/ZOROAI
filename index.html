@@ -3,223 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zoro AI by SmartGraph</title>
+    <title>Zoro AI Workspace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
-        /* CSS RESET & FONTS */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #000; color: #fff; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; }
-
-        /* MATRIX BACKGROUND CANVAS */
-        #matrix { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
-
-        /* GLASSMORPHISM UTILITY */
-        .glass-panel {
-            background: rgba(10, 25, 50, 0.4); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 150, 255, 0.3);
-            border-radius: 20px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        :root {
+            --bg: #020b16;
+            --card-bg: rgba(10, 20, 35, 0.7);
+            --neon-blue: #00d2ff;
+            --user-msg: rgba(0, 210, 255, 0.1);
+            --ai-msg: rgba(255, 255, 255, 0.05);
         }
 
-        /* LANDING PAGE */
-        #landing-page { text-align: center; padding: 50px; transition: opacity 0.5s ease; z-index: 10; }
-        .title { font-size: 3rem; margin-bottom: 10px; color: #fff; text-shadow: 0 0 10px #0a84ff, 0 0 20px #0a84ff; }
-        .subtitle { font-size: 1.2rem; margin-bottom: 40px; color: #b3d4ff; }
-        
-        /* NEON BUTTON */
-        .neon-btn {
-            background: transparent;
-            color: #00f3ff;
-            border: 2px solid #00f3ff;
-            padding: 15px 40px;
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .workspace {
+            width: 90%;
+            max-width: 900px;
+            height: 80vh;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(0, 210, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            margin: 0;
             font-size: 1.5rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        #chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Message Styles */
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--user-msg);
+            border: 1px solid var(--neon-blue);
+            color: white;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            background: var(--ai-msg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ccc;
+        }
+
+        .input-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            padding: 12px;
             border-radius: 10px;
+            color: white;
+            outline: none;
+        }
+
+        button {
+            background: var(--neon-blue);
+            color: black;
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            font-weight: bold;
             cursor: pointer;
             transition: 0.3s;
-            box-shadow: 0 0 10px #00f3ff, inset 0 0 10px #00f3ff;
         }
-        .neon-btn:hover { background: #00f3ff; color: #000; box-shadow: 0 0 20px #00f3ff, 0 0 40px #00f3ff; }
 
-        /* MAIN INTERFACE (CHAT APP) */
-        #main-interface {
-            display: none; width: 90%; max-width: 1000px; height: 90vh;
-            flex-direction: column; overflow: hidden; z-index: 10;
+        button:hover {
+            box-shadow: 0 0 15px var(--neon-blue);
+            transform: scale(1.05);
         }
-        .header { padding: 20px; border-bottom: 1px solid rgba(0, 150, 255, 0.3); display: flex; justify-content: space-between; align-items: center;}
-        .header h2 { text-shadow: 0 0 10px #00f3ff; }
-        
-        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
-        
-        .message { padding: 15px; border-radius: 15px; max-width: 75%; line-height: 1.5; }
-        .user-msg { background: rgba(0, 243, 255, 0.2); align-self: flex-end; border-bottom-right-radius: 0; border: 1px solid rgba(0, 243, 255, 0.4); }
-        .bot-msg { background: rgba(255, 255, 255, 0.1); align-self: flex-start; border-bottom-left-radius: 0; border: 1px solid rgba(255, 255, 255, 0.2); }
-        .bot-img { max-width: 100%; border-radius: 10px; margin-top: 10px; }
 
-        .input-area { padding: 20px; display: flex; gap: 10px; border-top: 1px solid rgba(0, 150, 255, 0.3); }
-        .file-upload-label { cursor: pointer; background: rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); transition: 0.3s; }
-        .file-upload-label:hover { background: rgba(255, 255, 255, 0.3); }
-        #file-input { display: none; }
-        .text-input { flex: 1; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(0, 150, 255, 0.5); border-radius: 10px; padding: 15px; color: #fff; font-size: 1rem; outline: none; }
-        .text-input:focus { border-color: #00f3ff; box-shadow: 0 0 10px rgba(0, 243, 255, 0.5); }
-        .send-btn { background: #00f3ff; border: none; padding: 0 25px; border-radius: 10px; color: #000; font-weight: bold; cursor: pointer; transition: 0.3s; }
-        .send-btn:hover { background: #fff; box-shadow: 0 0 15px #00f3ff; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
 
-    <canvas id="matrix"></canvas>
-
-    <div id="landing-page" class="glass-panel">
-        <h1 class="title">Zoro AI</h1>
-        <p class="subtitle">Made by Gaurav Wadekar AKA SmartGraph</p>
-        <button class="neon-btn" id="start-btn">Start Now</button>
-    </div>
-
-    <div id="main-interface" class="glass-panel">
+    <div class="workspace">
         <div class="header">
             <h2>Zoro AI Workspace</h2>
-            <span style="color: #00f3ff;">Online</span>
+            <span style="color: var(--neon-blue); font-size: 0.8rem;">Online</span>
         </div>
-        
-        <div class="chat-box" id="chat-box">
-            <div class="message bot-msg">Yoo! I am Zoro AI. Upload an image, ask a question, or type a prompt to generate magic!</div>
+
+        <div id="chat-box">
+            <div class="message ai-message">Yoo! I am Zoro AI. Upload an image or type a prompt to generate magic!</div>
         </div>
 
         <div class="input-area">
-            <label for="file-input" class="file-upload-label">📁</label>
-            <input type="file" id="file-input" accept="image/*">
-            <input type="text" id="user-input" class="text-input" placeholder="Ask about Shivaji Maharaj, Apple, or generate image...">
-            <button class="send-btn" id="send-btn">Send</button>
+            <input type="text" id="user-input" placeholder="Ask Zoro AI something..." onkeypress="if(event.key === 'Enter') handleSend()">
+            <button onclick="handleSend()">Send</button>
         </div>
     </div>
 
     <script>
-        // --- 1. DARK BLUE MATRIX BACKGROUND LOGIC ---
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        
-        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*ZOROAI';
-        const fontSize = 16;
-        const columns = canvas.width / fontSize;
-        const drops = [];
-        for(let x = 0; x < columns; x++) drops[x] = 1;
+        // Logic to get AI Response
+        function getZoroResponse(prompt) {
+            prompt = prompt.toLowerCase();
+            let answer = "";
 
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#0a84ff'; 
-            ctx.font = fontSize + 'px monospace';
-            
-            for(let i = 0; i < drops.length; i++) {
-                const text = letters.charAt(Math.floor(Math.random() * letters.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
-            }
-        }
-        setInterval(drawMatrix, 33);
-        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
-
-        // --- 2. PAGE TRANSITION LOGIC ---
-        const startBtn = document.getElementById('start-btn');
-        const landingPage = document.getElementById('landing-page');
-        const mainInterface = document.getElementById('main-interface');
-
-        startBtn.addEventListener('click', () => {
-            landingPage.style.display = 'none';
-            mainInterface.style.display = 'flex';
-        });
-
-        // --- 3. SMARTER MOCK AI CHAT LOGIC ---
-        const chatBox = document.getElementById('chat-box');
-        const userInput = document.getElementById('user-input');
-        const sendBtn = document.getElementById('send-btn');
-        const fileInput = document.getElementById('file-input');
-
-        function appendMessage(sender, text, isImage = false) {
-            const msgDiv = document.createElement('div');
-            msgDiv.classList.add('message');
-            msgDiv.classList.add(sender === 'user' ? 'user-msg' : 'bot-msg');
-            
-            if (isImage) {
-                msgDiv.innerHTML = `<p>${text}</p><img src="https://source.unsplash.com/random/400x300/?cyberpunk,neon,ai" class="bot-img" alt="AI Generated Image">`;
+            if (prompt.includes("color of apple")) {
+                answer = "Apples are typically red, green, or yellow! 🍎";
+            } else if (prompt.includes("who made you") || prompt.includes("creator")) {
+                answer = "I am a masterpiece created by SmartGraph (Gaurav Wadekar). ⚡";
+            } else if (prompt.includes("hi") || prompt.includes("hello")) {
+                answer = "Yoo! Ready to create some magic today?";
             } else {
-                msgDiv.innerText = text;
+                answer = "I'm still learning that, but since I'm built by SmartGraph, I'll get better soon!";
             }
-            
-            chatBox.appendChild(msgDiv);
+
+            return `That's a great question! As Zoro AI made by SmartGraph, my analysis says: ${answer}`;
+        }
+
+        // Handle Send Button
+        function handleSend() {
+            const input = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            const text = input.value.trim();
+
+            if (text === "") return;
+
+            // 1. Add User Message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-message';
+            userDiv.innerText = text;
+            chatBox.appendChild(userDiv);
+
+            input.value = ""; // Clear input
+
+            // 2. Add AI Message with Typing Effect
+            const aiResponse = getZoroResponse(text);
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'message ai-message';
+            chatBox.appendChild(aiDiv);
+
+            let i = 0;
+            const typing = setInterval(() => {
+                aiDiv.innerText += aiResponse.charAt(i);
+                i++;
+                if (i >= aiResponse.length) {
+                    clearInterval(typing);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            }, 20);
+
             chatBox.scrollTop = chatBox.scrollHeight;
         }
-
-        function getSmartResponse(text) {
-            const lowerText = text.toLowerCase();
-
-            // Specific smart answers
-            if (lowerText.includes('shivaji')) {
-                return "Chhatrapati Shivaji Maharaj was the great founder of the Maratha Empire, known for his incredible bravery, progressive administration, and brilliant military tactics.";
-            } else if (lowerText.includes('apple') || lowerText.includes('colour')) {
-                return "Apples are generally red, green, or yellow depending on their variety. And they are delicious!";
-            } else if (lowerText.includes('who are you') || lowerText.includes('who made you')) {
-                return "I am Zoro AI, a cutting-edge interface developed by Gaurav Wadekar, AKA SmartGraph!";
-            } else if (lowerText.includes('hello') || lowerText.includes('hi ')) {
-                return "Hello there! How can Zoro AI help you today?";
-            } else if (lowerText.includes('how are you')) {
-                return "I am just a bunch of brilliant code running smoothly. Ready to assist you!";
-            } else if (lowerText.includes('smartgraph')) {
-                return "SmartGraph is a genius creator. That's all I need to say!";
-            }
-
-            // Fallback random answers so it doesn't repeat the exact same thing
-            const fallbacks = [
-                "That's an interesting question! Let me process that in my matrix...",
-                "My neural networks are analyzing your input. It's fascinating!",
-                "As Zoro AI, I think that's a brilliant point.",
-                "I am currently in Demo Mode, but if I had my full database connected, I'd write an essay on this!"
-            ];
-            return fallbacks[Math.floor(Math.random() * fallbacks.length)];
-        }
-
-        function handleSend() {
-            const text = userInput.value.trim();
-            if (text === '') return;
-
-            // Show User Message
-            appendMessage('user', text);
-            userInput.value = '';
-
-            // Simulate AI Thinking
-            setTimeout(() => {
-                const lowerText = text.toLowerCase();
-                
-                // Image generation check
-                if (lowerText.includes('generate image') || lowerText.includes('draw') || lowerText.includes('create an image')) {
-                    appendMessage('bot', `Here is the image you requested for: "${text}"`, true);
-                } 
-                // Smart text reply
-                else {
-                    const response = getSmartResponse(text);
-                    appendMessage('bot', response);
-                }
-            }, 1000); 
-        }
-
-        sendBtn.addEventListener('click', handleSend);
-        userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleSend(); });
-
-        // Handle File Upload Display
-        fileInput.addEventListener('change', function() {
-            if (this.files && this.files[0]) {
-                appendMessage('user', `Uploaded file: ${this.files[0].name}`);
-                setTimeout(() => {
-                    appendMessage('bot', 'I have received your image! Processing visuals...');
-                }, 1000);
-            }
-        });
     </script>
 </body>
 </html>
